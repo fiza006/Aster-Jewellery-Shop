@@ -1,0 +1,19 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="login-shell">
+  <div class="login-brand"><span class="mark" aria-hidden="true">◇</span><p class="kicker">ASTER JEWELLERY</p>
+    <h1>Shop management</h1><p>Manage jewellery, customers and orders from one place.</p>
+  </div>
+  <section class="login-panel">
+    <p class="kicker">{{ 'FIRST-TIME SETUP' if setup else 'ADMIN ACCESS' }}</p><h2>{{ title }}</h2>
+    <p class="muted">{{ 'Choose a username and a password of at least 8 characters.' if setup else 'Enter your administrator details.' }}</p>
+    <form method="post" class="form-stack">
+      <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+      <label>Username<input name="username" maxlength="40" autocomplete="username" value="{{ request.form.get('username','admin' if setup else '') }}" required></label>
+      <label>Password<input name="password" type="password" minlength="8" maxlength="128" autocomplete="{{ 'new-password' if setup else 'current-password' }}" required></label>
+      {% if setup %}<label>Confirm password<input name="confirm" type="password" minlength="8" maxlength="128" autocomplete="new-password" required></label>{% endif %}
+      <button class="button primary">{{ title }}</button>
+    </form>
+  </section>
+</div>
+{% endblock %}

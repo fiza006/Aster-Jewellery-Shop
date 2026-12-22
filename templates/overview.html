@@ -1,0 +1,22 @@
+{% extends 'base.html' %}
+{% block content %}
+<header class="hero">
+  <div><p class="kicker">SHOP WORKSPACE</p><h1>Overview</h1><p>Your inventory and orders at a glance.</p></div>
+  <a href="{{ url_for('new_order') }}" class="button primary">+ New order</a>
+</header>
+<section class="metrics" aria-label="Shop totals">
+  {% for label,key,target,icon in [('Jewellery items','pieces','jewellery','◇'),('Customers','customers','customers','◎'),('Placed orders','orders','orders','≡'),('Low stock','low_stock','jewellery','↓')] %}
+  <a class="metric" href="{{ url_for(target) }}"><span class="metric-icon" aria-hidden="true">{{ icon }}</span><span class="metric-label">{{ label }}</span><strong>{{ summary[key] }}</strong></a>
+  {% endfor %}
+</section>
+<div class="overview-grid">
+<section class="panel"><div class="panel-head"><div><h2>Recent orders</h2><p>Latest orders recorded in the shop</p></div><a href="{{ url_for('orders') }}">View all</a></div>
+  {% for o in recent %}<a class="list-row" href="{{ url_for('order_detail',order_id=o.id) }}"><span><strong>#{{ '%04d'|format(o.id) }}</strong><small>{{ o.name }} · {{ o.status }}</small></span><strong>{{ o.total_pkr|money }}</strong></a>
+  {% else %}<p class="empty">No orders yet. <a href="{{ url_for('new_order') }}">Create the first order</a>.</p>{% endfor %}
+</section>
+<section class="panel"><div class="panel-head"><div><h2>Low-stock watch</h2><p>Three units or fewer</p></div><a href="{{ url_for('jewellery') }}">Inventory</a></div>
+  {% for p in low %}<a class="list-row" href="{{ url_for('edit_jewellery',item_id=p.id) }}"><span><strong>{{ p.name }}</strong><small>{{ p.sku }}</small></span><span class="badge warn">{{ p.stock }} left</span></a>
+  {% else %}<p class="empty">No low-stock items.</p>{% endfor %}
+</section>
+</div>
+{% endblock %}

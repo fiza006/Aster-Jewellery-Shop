@@ -1,0 +1,24 @@
+{% extends 'base.html' %}
+{% block content %}
+{% set jewels = kind=='jewellery' %}
+<header class="page-heading"><div><p class="kicker">{{ 'INVENTORY' if jewels else 'CUSTOMER RECORDS' }}</p><h1>{{ title }}</h1>
+<p>{{ 'Add, find and update pieces in the catalogue.' if jewels else 'Keep contact details ready for order entry.' }}</p></div>
+<a class="button primary" href="{{ url_for('edit_jewellery' if jewels else 'edit_customer') }}">+ {{ 'Add jewellery' if jewels else 'Add customer' }}</a></header>
+<section class="panel">
+  <div class="panel-head"><form method="get" class="search" role="search">
+    <label class="sr-only" for="search">Search {{ title|lower }}</label>
+    <input id="search" name="q" type="search" maxlength="100" value="{{ q }}" placeholder="{{ 'Search SKU, name, category or metal' if jewels else 'Search name, phone or email' }}">
+    <button class="button secondary">Search</button>{% if q %}<a href="{{ url_for(kind) }}">Clear</a>{% endif %}
+  </form><span class="muted">{{ data|length }} {{ 'result' if data|length==1 else 'results' }}</span></div>
+  {% if data %}<div class="table-wrap"><table>
+    <thead><tr>{% for col in (['Piece','Category','Metal','Weight','Unit price','Stock','Action'] if jewels else ['Name','Phone','Email','Action']) %}<th scope="col">{{ col }}</th>{% endfor %}</tr></thead>
+    <tbody>{% for row in data %}<tr>
+    <td><strong>{{ row.name }}</strong>{% if jewels %}<small>{{ row.sku }}</small>{% endif %}</td>
+    {% if jewels %}
+    <td>{{ row.category }}</td><td>{{ row.metal }}</td><td>{{ row.weight_grams }} g</td><td>{{ row.price_pkr|money }}</td><td><span class="badge {{ 'warn' if row.stock<=3 else 'good' }}">{{ row.stock }}</span></td>
+    <td><a href="{{ url_for('edit_jewellery',item_id=row.id) }}">Edit<span class="sr-only"> {{ row.name }}</span></a></td>
+    {% else %}<td>{{ row.phone }}</td><td>{{ row.email or 'Not supplied' }}</td><td><a href="{{ url_for('edit_customer',customer_id=row.id) }}">Edit<span class="sr-only"> {{ row.name }}</span></a></td>{% endif %}
+    </tr>{% endfor %}</tbody></table></div>
+  {% else %}<p class="empty">{{ 'No matching records. Try a different search.' if q else 'Nothing here yet. Add your first record above.' }}</p>{% endif %}
+</section>
+{% endblock %}

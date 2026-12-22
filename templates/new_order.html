@@ -1,0 +1,28 @@
+{% extends 'base.html' %}
+{% macro line(item_id,qty) %}
+<div class="order-line">
+<label>Jewellery<select name="item_id" required><option value="">Choose jewellery</option>
+{% for item in items %}<option value="{{ item.id }}" data-price="{{ item.price_pkr }}" data-stock="{{ item.stock }}" {% if item.id|string == item_id|string %}selected{% endif %}>{{ item.sku }} · {{ item.name }} ({{ item.stock }} available)</option>{% endfor %}</select></label>
+<label>Quantity<input name="quantity" type="number" min="1" max="1000" value="{{ qty }}" required></label>
+<button type="button" class="button secondary remove-line">Remove</button>
+</div>
+{% endmacro %}
+{% block content %}
+<header class="page-heading"><div><a class="back" href="{{ url_for('orders') }}">← Orders</a><h1>New order</h1><p>Choose a customer and one or more pieces. Saving updates stock.</p></div></header>
+<section class="panel form-panel">
+{% if not customers or not items %}
+<p>Before creating an order, add a <a href="{{ url_for('edit_customer') }}">customer</a> and an <a href="{{ url_for('edit_jewellery') }}">item with stock</a>.</p>
+{% else %}
+<form method="post" class="form-stack" id="new-order">
+<input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+<label>Customer<select name="customer_id" required><option value="">Choose a customer</option>
+{% for person in customers %}<option value="{{ person.id }}" {% if person.id|string==request.form.get('customer_id','') %}selected{% endif %}>{{ person.name }} · {{ person.phone }}</option>{% endfor %}</select></label>
+<div class="order-lines" id="order-lines">{% for iid,qty in selected %}{{ line(iid,qty) }}{% endfor %}</div>
+<template id="line-template">{{ line('',1) }}</template>
+<div class="quantity-actions"><button type="button" id="add-line" class="button secondary">+ Add another item</button>
+<strong id="preview-total" aria-live="polite">Estimated total: PKR 0.00</strong></div>
+<div class="actions"><button class="button primary">Save order</button><a class="button secondary" href="{{ url_for('orders') }}">Cancel</a></div>
+</form>
+{% endif %}
+</section>
+{% endblock %}

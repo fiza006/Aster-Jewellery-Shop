@@ -1,0 +1,9 @@
+{% extends 'base.html' %}
+{% block content %}
+<header class="page-heading"><div><p class="kicker">ORDER HISTORY</p><h1>Orders</h1><p>Review customer orders and their saved item prices.</p></div><a class="button primary" href="{{ url_for('new_order') }}">+ New order</a></header>
+<section class="panel">
+{% if data %}<div class="table-wrap"><table><thead><tr>{% for col in ['Order','Customer','Date','Status','Total','Action'] %}<th scope="col">{{ col }}</th>{% endfor %}</tr></thead>
+<tbody>{% for o in data %}<tr><td><strong>#{{ '%04d'|format(o.id) }}</strong></td><td>{{ o.name }}</td><td>{{ o.created_at.strftime('%d %b %Y, %H:%M') }}</td><td><span class="badge {{ 'good' if o.status=='Placed' else 'warn' }}">{{ o.status }}</span></td><td>{{ o.total_pkr|money }}</td><td><a href="{{ url_for('order_detail',order_id=o.id) }}">View<span class="sr-only"> order {{ o.id }}</span></a></td></tr>{% endfor %}</tbody>
+</table></div>{% else %}<p class="empty">No customer orders have been recorded.</p>{% endif %}
+</section>
+{% endblock %}

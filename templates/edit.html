@@ -1,0 +1,25 @@
+{% extends 'base.html' %}
+{% block content %}
+{% set jewels = kind=='jewellery' %}
+<header class="page-heading"><div><a class="back" href="{{ url_for(kind) }}">← {{ 'Jewellery' if jewels else 'Customers' }}</a><h1>{{ title }}</h1>
+<p>{{ 'Use a unique SKU for each piece.' if jewels else 'Name and phone are required.' }}</p></div></header>
+<section class="panel form-panel"><form method="post" class="form-stack">
+<input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+<div class="form-grid">
+{% if jewels %}
+<label>SKU<input name="sku" maxlength="24" value="{{ record.get('sku','') }}" placeholder="RNG-105" required></label>
+<label>Item name<input name="name" maxlength="80" value="{{ record.get('name','') }}" required></label>
+<label>Category<input name="category" maxlength="40" value="{{ record.get('category','') }}" placeholder="Ring" required></label>
+<label>Metal<input name="metal" maxlength="40" value="{{ record.get('metal','') }}" placeholder="Silver 925" required></label>
+<label>Weight (g)<input name="weight_grams" type="number" step="0.001" min="0.001" max="100000" value="{{ record.get('weight_grams','') }}" required></label>
+<label>Price (PKR)<input name="price_pkr" type="number" step="0.01" min="0.01" max="10000000" value="{{ record.get('price_pkr','') }}" required></label>
+<label>Stock units<input name="stock" type="number" step="1" min="0" max="1000000" value="{{ record.get('stock',0) }}" required></label>
+{% else %}
+<label>Customer name<input name="name" maxlength="80" value="{{ record.get('name','') }}" required></label>
+<label>Phone<input type="tel" name="phone" maxlength="32" value="{{ record.get('phone','') }}" required></label>
+<label>Email (optional)<input type="email" name="email" maxlength="120" value="{{ record.get('email','') }}"></label>
+{% endif %}
+</div>
+<div class="actions"><button class="button primary">Save {{ 'jewellery' if jewels else 'customer' }}</button><a class="button secondary" href="{{ url_for(kind) }}">Cancel</a></div>
+</form></section>
+{% endblock %}

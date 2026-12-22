@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{ title }} | Aster Jewellery</title>
+  <link rel="stylesheet" href="{{ url_for('static',filename='style.css') }}">
+  <script src="{{ url_for('static',filename='app.js') }}" defer></script>
+</head>
+<body class="{{ 'workspace' if session.get('admin') else 'public' }}">
+{% if session.get('admin') %}
+<aside class="sidebar">
+  <a href="{{ url_for('overview') }}" class="brand"><span class="mark" aria-hidden="true">◇</span><span>Aster Jewellery<small>Shop management</small></span></a>
+  <nav aria-label="Main navigation">
+  {% for endpoint,label,icon in [('overview','Overview','◫'),('jewellery','Jewellery','◇'),('customers','Customers','◎'),('orders','Orders','≡')] %}
+    {% set active = request.endpoint==endpoint or (endpoint=='jewellery' and request.endpoint=='edit_jewellery') or (endpoint=='customers' and request.endpoint=='edit_customer') or (endpoint=='orders' and request.endpoint in ['new_order','order_detail']) %}
+    <a href="{{ url_for(endpoint) }}" {% if active %}aria-current="page"{% endif %}><span aria-hidden="true">{{ icon }}</span>{{ label }}</a>
+  {% endfor %}
+  </nav>
+  <div class="account"><small>ADMINISTRATOR</small><strong>{{ session.get('username') }}</strong>
+    <form method="post" action="{{ url_for('logout') }}"><input type="hidden" name="_csrf" value="{{ csrf_token() }}"><button class="signout">Sign out</button></form>
+  </div>
+</aside>
+{% endif %}
+<main class="{{ 'content' if session.get('admin') else 'public-main' }}">
+  {% with messages=get_flashed_messages(with_categories=true) %}
+    {% for category,message in messages %}<div class="flash {{ category }}" role="status">{{ message }}</div>{% endfor %}
+  {% endwith %}
+  {% block content %}{% endblock %}
+</main>
+</body></html>

@@ -1,0 +1,11 @@
+{% extends 'base.html' %}
+{% block content %}
+<header class="page-heading"><div><a class="back" href="{{ url_for('orders') }}">← Orders</a><h1>{{ title }}</h1><p>{{ order.name }} · {{ order.created_at.strftime('%d %b %Y, %H:%M') }}</p></div>
+<span class="badge {{ 'good' if order.status=='Placed' else 'warn' }}">{{ order.status }}</span></header>
+<section class="panel"><div class="panel-head"><h2>Order items</h2><strong>{{ order.total_pkr|money }}</strong></div>
+<div class="table-wrap"><table><thead><tr>{% for col in ['Piece','Quantity','Unit price','Line total'] %}<th scope="col">{{ col }}</th>{% endfor %}</tr></thead>
+<tbody>{% for line in lines %}<tr><td><strong>{{ line.name_at_order }}</strong><small>{{ line.sku_at_order }}</small></td><td>{{ line.quantity }}</td><td>{{ line.unit_price_pkr|money }}</td><td>{{ (line.unit_price_pkr*line.quantity)|money }}</td></tr>{% endfor %}</tbody>
+</table></div></section>
+{% if order.status=='Placed' %}<section class="cancel-panel"><h2>Cancel this order</h2><p>Cancellation returns these items to stock and keeps the order in your history.</p>
+<form method="post" action="{{ url_for('cancel_order',order_id=order.id) }}" data-confirm="Cancel this order and return its items to stock?"><input type="hidden" name="_csrf" value="{{ csrf_token() }}"><button class="button danger">Cancel order</button></form></section>{% endif %}
+{% endblock %}

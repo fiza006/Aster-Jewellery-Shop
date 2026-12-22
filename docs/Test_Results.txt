@@ -1,0 +1,8 @@
+test_01_unauthenticated_and_csrf (__main__.ShopIntegration.test_01_unauthenticated_and_csrf) ... ok
+test_02_demo_workflow_and_transaction (__main__.ShopIntegration.test_02_demo_workflow_and_transaction) ... ok
+
+----------------------------------------------------------------------
+Ran 2 tests in 0.490s
+
+OK
+PASS Chromium workflow: first login, add item, order form controls, save, cancel and mobile width.
